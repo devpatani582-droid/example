@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Sister's Day!</title>
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #ff6b8b;
+      --primary-light: #ff8ea7;
+      --secondary: #70a1ff;
+      --accent: #f8a5c2;
+      --bg: #fff5f7;
+      --card-bg: #ffffff;
+      --text: #2f3542;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Floating Heart Background Animation */
+    .heart-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-particle {
+      position: absolute;
+      bottom: -10%;
+      font-size: 1.5rem;
+      color: rgba(255, 107, 139, 0.25);
+      animation: floatUp 8s infinite linear;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px;
+      border-radius: 40px;
+      box-shadow: 0 10px 30px rgba(255, 107, 139, 0.2);
+      display: flex;
+      gap: 12px;
+      z-index: 1000;
+      max-width: 92%;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #777;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 107, 139, 0.4);
+    }
+
+    /* Page Containers & Transitions */
+    main {
+      flex: 1;
+      position: relative;
+      padding-bottom: 90px;
+      z-index: 1;
+    }
+
+    .page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(30px) scale(0.98);
+      transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s;
+    }
+
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      position: relative;
+    }
+
+    /* Titles */
+    h1, h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .handwritten {
+      font-family: 'Caveat', cursive;
+      font-size: 2.2rem;
+      color: #e84393;
+    }
+
+    /* --- PAGE 1: HOME --- */
+    .hero-card {
+      background: white;
+      padding: 35px 25px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 15px 35px rgba(255, 107, 139, 0.15); }
+      50% { box-shadow: 0 20px 45px rgba(255, 107, 139, 0.35); }
+    }
+
+    .btn-action {
+      margin-top: 25px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 107, 139, 0.3);
+      transition: transform 0.2s;
+    }
+
+    .btn-action:active {
+      transform: scale(0.95);
+    }
+
+    /* --- PAGE 2: WHY YOU'RE SPECIAL (3D Flip Cards) --- */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 800px;
+      margin-top: 20px;
+    }
+
+    .flip-card {
+      background-color: transparent;
+      height: 180px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .flip-card-front {
+      background: white;
+      color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .flip-card-back {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      transform: rotateY(180deg);
+      font-size: 0.95rem;
+    }
+
+    /* --- PAGE 3: MEMORY GALLERY --- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 800px;
+      margin-top: 20px;
+    }
+
+    .polaroid {
+      background: white;
+      padding: 10px 10px 25px 10px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      transform: rotate(calc(var(--r, 0) * 1deg));
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .polaroid:hover {
+      transform: scale(1.05) rotate(0deg);
+      z-index: 10;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #eee;
+    }
+
+    .polaroid span {
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: #444;
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* Image Modal Zoom */
+    .modal {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .modal img {
+      max-width: 90%;
+      max-height: 70vh;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(255,255,255,0.2);
+    }
+
+    .modal-caption {
+      color: white;
+      font-family: 'Caveat', cursive;
+      font-size: 1.8rem;
+      margin-top: 15px;
+    }
+
+    /* --- PAGE 4: SURPRISE VAULT --- */
+    .gift-box-wrapper {
+      position: relative;
+      cursor: pointer;
+      margin-top: 30px;
+    }
+
+    .gift-box {
+      font-size: 5rem;
+      animation: bounce 2s infinite;
+      transition: transform 0.3s;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-20px); }
+      60% { transform: translateY(-10px); }
+    }
+
+    .surprise-content {
+      display: none;
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 450px;
+      text-align: center;
+      animation: zoomIn 0.5s ease forward;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* --- PAGE 5: ANIMATED LETTER --- */
+    .envelope-container {
+      width: 280px;
+      height: 180px;
+      background: #e84393;
+      position: relative;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+      margin-top: 40px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 100px solid #fd79a8;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 3;
+    }
+
+    .envelope-container.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .letter-paper {
+      position: absolute;
+      left: 15px;
+      bottom: 10px;
+      width: 250px;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+      transition: transform 0.6s ease;
+      z-index: 2;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .envelope-container.open .letter-paper {
+      transform: translateY(-120px);
+      z-index: 4;
+      height: auto;
+    }
+
+    /* Confetti Button */
+    .celebrate-btn {
+      margin-top: 150px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Animated Hearts -->
+  <div class="heart-bg" id="heartBg"></div>
+
+  <main>
+    <!-- PAGE 1: HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero-card">
+        <span style="font-size: 3rem;">💖</span>
+        <h1>Happy Sister's Day!</h1>
+        <p class="handwritten">To the best sister in the world...</p>
+        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+          Thank you for being my anchor, my secret-keeper, and my lifetime partner-in-crime!
+        </p>
+        <button class="btn-action" onclick="switchPage('page-special', 1)">Start the Journey ✨</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: WHY YOU'RE SPECIAL -->
+    <section class="page" id="page-special">
+      <h2>Why You're One of a Kind</h2>
+      <p style="font-size: 0.85rem; color: #777;">Tap any card to flip!</p>
+      
+      <div class="cards-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span>🌟 My Guide</span>
+            </div>
+            <div class="flip-card-back">
+              You always give the best advice when I'm lost or confused.
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span>😂 Humor Partner</span>
+            </div>
+            <div class="flip-card-back">
+              We can laugh at the dumbest things without saying a single word.
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span>🛡️ Always Protective</span>
+            </div>
+            <div class="flip-card-back">
+              No matter what happens, I know you'll always have my back.
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span>🎁 Pure Heart</span>
+            </div>
+            <div class="flip-card-back">
+              Your kindness and generosity inspire everyone around you.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: MEMORY GALLERY -->
+    <section class="page" id="page-gallery">
+      <h2>Our Favorite Memories 📸</h2>
+      <p style="font-size: 0.85rem; color: #777;">Tap photos to view full size</p>
+
+      <div class="gallery-grid">
+        <!-- Photo 1 -->
+        <div class="polaroid" style="--r: -3" onclick="openModal('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80', 'Unstoppable Duo!')">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" alt="Memory 1">
+          <span>Best Times 💛</span>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="polaroid" style="--r: 4" onclick="openModal('https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=80', 'Always laughing together')">
+          <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=80" alt="Memory 2">
+          <span>Crazy Moments 🤪</span>
+        </div>
+
+        <!-- Photo 3 -->
+        <div class="polaroid" style="--r: -2" onclick="openModal('https://images.unsplash.com/photo-1543807535-eceef0bc6599?auto=format&fit=crop&w=600&q=80', 'Trips and Adventures')">
+          <img src="https://images.unsplash.com/photo-1543807535-eceef0bc6599?auto=format&fit=crop&w=600&q=80" alt="Memory 3">
+          <span>Adventures ✈️</span>
+        </div>
+
+        <!-- Photo 4 -->
+        <div class="polaroid" style="--r: 5" onclick="openModal('https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80', 'Forever Friends')">
+          <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80" alt="Memory 4">
+          <span>Sisterhood 👭</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: SURPRISE VAULT -->
+    <section class="page" id="page-surprise">
+      <h2>A Little Surprise For You</h2>
+      <p style="font-size: 0.85rem; color: #777;">Tap the gift box to unlock!</p>
+
+      <div class="gift-box-wrapper" id="giftWrapper" onclick="openSurprise()">
+        <div class="gift-box">🎁</div>
+      </div>
+
+      <div class="surprise-content" id="surpriseContent">
+        <span style="font-size: 2.5rem;">🎉</span>
+        <h3 style="color: var(--primary); margin-bottom: 10px;">Coupon: 1x Treat & Hugs!</h3>
+        <p style="font-size: 0.9rem; color: #555;">
+          This coupon entitles you to one free coffee/shopping treat on me, plus unlimited lifetime listening whenever you need to vent!
+        </p>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PERSONAL LETTER -->
+    <section class="page" id="page-letter">
+      <h2>From My Heart</h2>
+      <p style="font-size: 0.85rem; color: #777;">Tap the envelope to open</p>
+
+      <div class="envelope-container" id="envelope" onclick="toggleEnvelope()">
+        <div class="envelope-flap"></div>
+        <div class="letter-paper">
+          <p class="handwritten" style="font-size: 1.5rem; text-align: left;">Dear Sister,</p>
+          <p style="margin-top: 5px;">
+            Thank you for filling my life with smiles and warmth. Having a sister like you is the greatest gift. Wish you happiness, love, and success always!
+          </p>
+          <p class="handwritten" style="text-align: right; margin-top: 10px;">- Yours Always ❤️</p>
+        </div>
+      </div>
+
+      <button class="btn-action celebrate-btn" onclick="fireConfetti()">Celebrate! 🎊</button>
+    </section>
+  </main>
+
+  <!-- Photo Zoom Modal -->
+  <div class="modal" id="photoModal" onclick="closeModal()">
+    <img id="modalImg" src="" alt="Zoomed Photo">
+    <div class="modal-caption" id="modalCaption"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav>
+    <button class="nav-btn active" onclick="switchPage('page-home', 0)">🏠 Home</button>
+    <button class="nav-btn" onclick="switchPage('page-special', 1)">✨ Special</button>
+    <button class="nav-btn" onclick="switchPage('page-gallery', 2)">🖼️ Memories</button>
+    <button class="nav-btn" onclick="switchPage('page-surprise', 3)">🎁 Gift</button>
+    <button class="nav-btn" onclick="switchPage('page-letter', 4)">💌 Letter</button>
+  </nav>
+
+  <script>
+    // Create floating heart background particles
+    const heartBg = document.getElementById('heartBg');
+    const heartIcons = ['❤️', '💖', '🌸', '✨', '💕'];
+    
+    for (let i = 0; i < 20; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDelay = Math.random() * 5 + 's';
+      heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+      heartBg.appendChild(heart);
+    }
+
+    // Page Navigation
+    function switchPage(pageId, navIndex) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach((btn, idx) => {
+        if (idx === navIndex) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal logic for Memory Gallery
+    function openModal(imgSrc, caption) {
+      document.getElementById('modalImg').src = imgSrc;
+      document.getElementById('modalCaption').innerText = caption;
+      document.getElementById('photoModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('photoModal').style.display = 'none';
+    }
+
+    // Surprise Gift Reveal
+    function openSurprise() {
+      document.getElementById('giftWrapper').style.display = 'none';
+      document.getElementById('surpriseContent').style.display = 'block';
+      fireConfetti();
+    }
+
+    // Envelope Toggle
+    function toggleEnvelope() {
+      document.getElementById('envelope').classList.toggle('open');
+    }
+
+    // Confetti Animation Trigger
+    function fireConfetti() {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+  </script>
+</body>
+</html>
